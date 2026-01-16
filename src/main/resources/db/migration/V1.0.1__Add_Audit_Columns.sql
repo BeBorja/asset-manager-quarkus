@@ -1,0 +1,4 @@
+-- Aggiunge le colonne senza toccare quelle esistenti
+ALTER TABLE assets
+ADD COLUMN data_creazione TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ADD COLUMN data_aggiornamento TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP;

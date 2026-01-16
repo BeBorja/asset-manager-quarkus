@@ -1,0 +1,8 @@
+CREATE TABLE assets (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(255) NOT NULL,
+    marca VARCHAR(255),
+    tipo VARCHAR(255),
+    serialNumber VARCHAR(255) UNIQUE NOT NULL,
+    valore DOUBLE,
+);
