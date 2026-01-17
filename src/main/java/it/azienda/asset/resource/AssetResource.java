@@ -19,12 +19,14 @@ import jakarta.validation.Valid;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+
 import java.util.List;
 
 // Import per far apparire il tasto Authorize in Swagger
 import org.eclipse.microprofile.openapi.annotations.enums.SecuritySchemeType;
 import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
 import org.eclipse.microprofile.openapi.annotations.security.SecurityScheme;
+import org.jboss.logging.Logger;
 
 @Path("/assets")
 @Produces(MediaType.APPLICATION_JSON)
@@ -41,21 +43,24 @@ import org.eclipse.microprofile.openapi.annotations.security.SecurityScheme;
 @RolesAllowed({"USER", "ADMIN"})
 public class AssetResource {
 
+    private static final Logger LOG = Logger.getLogger(AssetResource.class);
+
     @Inject
     AssetService assetService;
 
     @Inject
     SecurityIdentity identity; // Questo ci permette di "spiare" chi sei per Quarkus
 
+    //    @RolesAllowed({"USER", "ADMIN"}) // Questo è già specificato a livello di classe (riga 41) quindi non serve ripeterlo qui
     @GET
-    @RolesAllowed({"USER", "ADMIN"}) // Entrambi i ruoli possono visualizzare la lista
-    public List<AssetDTO> list() {
-        return assetService.getAllAssets();
+    public Response list() { //Cambiato il tipo di ritorno per avere una coerenza con gli altri endpoint
+        // Ritornare gli elementi direttamente è più semplice, ma si usano le response per avere controllo su status e header della risposta HTTP
+
+        return Response.ok(assetService.getAllAssets()).build();
     }
 
     @GET
     @Path("/{id}") // Questo crea l'endpoint /assets/{id}
-    @RolesAllowed({"USER", "ADMIN"}) // Permette la visualizzazione a entrambi i ruoli
     public Response getAssetById(@PathParam("id") Long id) {
         // Chiamiamo il service che abbiamo sistemato prima
         AssetDTO asset = assetService.getAssetById(id);
@@ -66,10 +71,14 @@ public class AssetResource {
     @RolesAllowed("ADMIN")
     public Response create(@Valid AssetDTO assetDTO) {
         // LOG DI EMERGENZA: apparirà nel tuo terminale (quello dove gira quarkus:dev)
-        System.out.println("--- DEBUG SICUREZZA ---");
-        System.out.println("Utente loggato: " + identity.getPrincipal().getName());
-        System.out.println("Ruoli rilevati da Quarkus: " + identity.getRoles());
-        System.out.println("-----------------------");
+
+        /* Usare il logger al posto di System.out permette di gestire
+           i log in modo coerente tra dev e prod.*/
+        LOG.debugf(
+                "Utente autenticato: %s | Ruoli: %s",
+                identity.getPrincipal().getName(),
+                identity.getRoles()
+        );
 
         AssetDTO created = assetService.createAsset(assetDTO);
         return Response.status(Response.Status.CREATED).entity(created).build();

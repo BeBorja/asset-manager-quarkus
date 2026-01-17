@@ -90,6 +90,11 @@
       <groupId>io.quarkus</groupId>
       <artifactId>quarkus-jdbc-mysql</artifactId>
     </dependency>
+<!--      dipendenza per il database h2    -->
+      <dependency>
+          <groupId>io.quarkus</groupId>
+          <artifactId>quarkus-jdbc-h2</artifactId>
+      </dependency>
   </dependencies>
   <build>
     <plugins>

@@ -33,17 +33,16 @@ public class AssetService {
 
     @Transactional
     public AssetDTO createAsset(AssetDTO dto) {
-        AssetEntity entity = new AssetEntity();
-        entity.nome = dto.nome;
-        entity.marca = dto.marca;
-        entity.serialNumber = dto.serialNumber;
-        entity.tipo = dto.tipo;
-        entity.valore = dto.valore;
+
+        // Puoi creare l'entity direttamente dal mapper
+        AssetEntity entity = assetMapper.toEntity(dto);
 
         // Persistenza sul database tramite Panache
         assetRepository.persist(entity);
 
-        dto.id = entity.id; // Aggiorniamo il DTO con l'ID generato dal DB
+        // Non serve aggiornare l'id del dto, nel return ne viene creato uno nuovo
+//        dto.id = entity.id; // Aggiorniamo il DTO con l'ID generato dal DB
+
         return AssetDTO.fromEntity(entity);
     }
 

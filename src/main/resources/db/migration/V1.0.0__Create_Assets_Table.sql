@@ -4,5 +4,5 @@ CREATE TABLE assets (
     marca VARCHAR(255),
     tipo VARCHAR(255),
     serialNumber VARCHAR(255) UNIQUE NOT NULL,
-    valore DOUBLE,
+    valore DOUBLE
 );
