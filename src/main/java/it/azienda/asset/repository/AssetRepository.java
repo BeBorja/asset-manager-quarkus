@@ -20,6 +20,8 @@ import jakarta.enterprise.context.ApplicationScoped;
 @ApplicationScoped
 public class AssetRepository implements PanacheRepository<AssetEntity> {
 
-    // Al momento è vuoto perché i metodi di Panache bastano per le operazioni base.
-    // Qui aggiungeremo metodi custom come 'findBySerialNumber' se necessario.
+    public AssetEntity findBySerialNumber(String serialNumber) {
+        return find("serialNumber", serialNumber).firstResult();
+    }
+
 }

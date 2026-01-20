@@ -1,8 +1,13 @@
--- Aggiunge le colonne senza toccare quelle esistenti
+CREATE TABLE IF NOT EXISTS users (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    username VARCHAR(255) NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    PRIMARY KEY (id),
+    UNIQUE (username)
+); -- Rimosso ENGINE=InnoDB
 
--- Ho diviso l'aggiunta delle colonne in due righe separate
--- perché a volte fare tutto in un'unica istruzione può dare problemi su alcuni database.
--- Così è più facile capire cosa succede se c'è un errore,
--- ed è più sicuro quando si modifica una tabella già usata.
-ALTER TABLE assets ADD COLUMN data_creazione TIMESTAMP DEFAULT CURRENT_TIMESTAMP;
-ALTER TABLE assets ADD COLUMN data_aggiornamento TIMESTAMP DEFAULT CURRENT_TIMESTAMP;
+CREATE TABLE IF NOT EXISTS user_roles (
+    user_id BIGINT NOT NULL,
+    role VARCHAR(255),
+    CONSTRAINT fk_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+);

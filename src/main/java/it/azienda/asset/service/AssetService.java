@@ -1,24 +1,25 @@
 /**
  * SERVICE: IL CERVELLO DELLA LOGICA DI BUSINESS
  * * PERCHÉ QUESTA CLASSE?
- * 1. Separazione delle responsabilità: Non scriviamo logica nel Controller (Resource). 
+ * 1. Separazione delle responsabilità: Non scriviamo logica nel Controller (Resource).
  * Il Service fa da "ponte" tra il web e il database.
- * 2. Transazionalità: Grazie a @Transactional, se qualcosa fallisce durante il salvataggio, 
+ * 2. Transazionalità: Grazie a @Transactional, se qualcosa fallisce durante il salvataggio,
  * il database annulla tutto automaticamente (Rollback), evitando dati corrotti.
- * 3. Data Mapping: Qui trasformiamo gli oggetti AssetDTO (che viaggiano sul web) 
+ * 3. Data Mapping: Qui trasformiamo gli oggetti AssetDTO (che viaggiano sul web)
  * in AssetEntity (che vengono salvati su MySQL).
  */
 package it.azienda.asset.service;
 
 import it.azienda.asset.dto.AssetDTO;
 import it.azienda.asset.entity.AssetEntity;
-import it.azienda.asset.exception.AssetNotFoundException;
 import it.azienda.asset.mapper.AssetMapper;
 import it.azienda.asset.repository.AssetRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import jakarta.persistence.PersistenceException;
 import jakarta.transaction.Transactional;
+import jakarta.ws.rs.BadRequestException;
+import jakarta.ws.rs.NotFoundException;
+
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -29,59 +30,62 @@ public class AssetService {
     AssetRepository assetRepository;
 
     @Inject
-    AssetMapper assetMapper; // Deve esserci @Inject sopra!
+    AssetMapper assetMapper; // Assumendo che tu abbia un mapper, altrimenti facciamo a mano
 
-    @Transactional
-    public AssetDTO createAsset(AssetDTO dto) {
-
-        // Puoi creare l'entity direttamente dal mapper
-        AssetEntity entity = assetMapper.toEntity(dto);
-
-        // Persistenza sul database tramite Panache
-        assetRepository.persist(entity);
-
-        // Non serve aggiornare l'id del dto, nel return ne viene creato uno nuovo
-//        dto.id = entity.id; // Aggiorniamo il DTO con l'ID generato dal DB
-
-        return AssetDTO.fromEntity(entity);
-    }
-
-    public List<AssetDTO> getAllAssets() {
+    public List<AssetDTO> listAll() {
         return assetRepository.listAll().stream()
-                .map(assetMapper::toDTO) // Usa il mapper ufficiale iniettato
+                .map(assetMapper::toDTO)
                 .collect(Collectors.toList());
     }
 
-    public AssetDTO getAssetById(Long id) {
-        // 1. Cerchiamo l'entità o lanciamo l'eccezione se manca
-        AssetEntity entity = assetRepository.findByIdOptional(id)
-                .orElseThrow(() -> new AssetNotFoundException("Asset con ID " + id + " non trovato"));
+    public AssetDTO findById(Long id) {
+        AssetEntity entity = assetRepository.findById(id);
 
-        // 2. Passiamo l'entità (che ora siamo certi esista) al mapper
-        return assetMapper.toDTO(entity);
-    }
-
-    @Transactional
-    public AssetDTO updateAsset(Long id, AssetDTO dto) {
-        // 1. Recuperi l'entità dal DB tramite ID
-        AssetEntity entity = assetRepository.findByIdOptional(id)
-                .orElseThrow(() -> new AssetNotFoundException("Asset non trovato"));
-
-        // 2. Aggiorni l'entità TROVATA con i dati del DTO
-        // IMPORTANTE: MapStruct deve usare @MappingTarget per NON creare un nuovo oggetto
-        assetMapper.updateEntityFromDTO(dto, entity);
-
-        // 3. Ritorna il DTO
-        return assetMapper.toDTO(entity);
-    }
-
-    @Transactional
-    public void deleteAsset(Long id) {
-        // Verifico se esiste prima di cancellare per lanciare l'eccezione corretta
-        if (!assetRepository.deleteById(id)) {
-            throw new AssetNotFoundException("Impossibile eliminare: Asset " + id + " non trovato");
+        // Se l'entity è null, lanciamo l'eccezione con il tuo messaggio personalizzato
+        if (entity == null) {
+            throw new NotFoundException("Impossibile trovare l'asset: non è presente un asset con ID " + id + " nel sistema");
         }
+
+        return assetMapper.toDTO(entity);
     }
 
+    @Transactional
+    public void save(AssetDTO dto) {
+        // Controllo unicità
+        if (assetRepository.findBySerialNumber(dto.serialNumber) != null) {
+            throw new BadRequestException("Operazione non riuscita: il serial Number '" + dto.serialNumber + "' è già presente nel sistema");
+        }
 
+        AssetEntity entity = assetMapper.toEntity(dto);
+        assetRepository.persist(entity);
+    }
+
+    @Transactional
+    public AssetDTO update(Long id, AssetDTO dto) {
+        AssetEntity entity = assetRepository.findById(id);
+        if (entity == null) {
+            throw new NotFoundException("Impossibile aggiornare: Asset non trovato");
+        }
+
+        // Controllo unicità: se il serial cambia, verifichiamo che il nuovo non sia già usato
+        AssetEntity existingWithSameSerial = assetRepository.findBySerialNumber(dto.serialNumber);
+        if (existingWithSameSerial != null && !existingWithSameSerial.id.equals(id)) {
+            throw new BadRequestException("Operazione non riuscita: il serial Number '" + dto.serialNumber + "' è già presente nel sistema");
+        }
+
+        assetMapper.updateEntityFromDTO(dto, entity);
+        return assetMapper.toDTO(entity);
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        // Cerchiamo l'asset prima di eliminarlo per poter dare un messaggio preciso
+        AssetEntity entity = assetRepository.findById(id);
+
+        if (entity == null) {
+            throw new NotFoundException("Impossibile eliminare: non è presente un asset con ID " + id + " nel sistema");
+        }
+
+        assetRepository.deleteById(id);
+    }
 }

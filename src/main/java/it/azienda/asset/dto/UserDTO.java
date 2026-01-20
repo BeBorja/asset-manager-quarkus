@@ -15,6 +15,7 @@ package it.azienda.asset.dto;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonProperty.Access;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 
 import java.util.Set;
 
@@ -23,6 +24,7 @@ public class UserDTO {
     @NotBlank(message = "Username cannot be blank")
     public String username;
 
+    @NotEmpty(message = "Il ruolo è obbligatorio")
     public Set<String> roles;
 
     /**
@@ -39,6 +41,6 @@ public class UserDTO {
     // Costruttore per convertire facilmente da Entity a DTO
     public UserDTO(String username, Set<String> roles) {
         this.username = username;
-        this.roles = roles;
+        this.roles = (Set<String>) roles;
     }
 }
