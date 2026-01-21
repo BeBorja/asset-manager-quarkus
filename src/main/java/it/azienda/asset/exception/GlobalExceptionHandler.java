@@ -1,17 +1,19 @@
 package it.azienda.asset.exception;
 
 import it.azienda.asset.error.ErrorResponse;
-import jakarta.annotation.Priority;
-import jakarta.validation.ConstraintViolationException;
-import jakarta.ws.rs.ForbiddenException;
-import jakarta.ws.rs.NotFoundException; // Importante!
-import jakarta.ws.rs.Priorities;
-import jakarta.ws.rs.core.Response;
-import jakarta.ws.rs.ext.ExceptionMapper;
-import jakarta.ws.rs.ext.Provider;
+import javax.annotation.Priority;
+import javax.validation.ConstraintViolationException;
+import javax.ws.rs.ForbiddenException;
+import javax.ws.rs.NotFoundException; // Importante!
+import javax.ws.rs.Priorities;
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Response;
+import javax.ws.rs.ext.ExceptionMapper;
+import javax.ws.rs.ext.Provider;
 import org.jboss.logging.Logger;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.core.JsonParseException;
+import org.kie.kogito.process.ProcessInstanceExecutionException;
 
 import java.util.stream.Collectors;
 
@@ -57,7 +59,7 @@ public class GlobalExceptionHandler implements ExceptionMapper<Exception> {
         }
 
         // 5bis. Gestione Autenticazione (401) - Versione Forzata
-        if (exception instanceof jakarta.ws.rs.NotAuthorizedException ||
+        if (exception instanceof javax.ws.rs.NotAuthorizedException ||
                 exception.getClass().getName().contains("UnauthorizedException")) {
 
             // Logghiamo l'errore reale per debuggare in console
@@ -66,13 +68,23 @@ public class GlobalExceptionHandler implements ExceptionMapper<Exception> {
 
             // Se l'errore arriva dal nostro AuthService (che lancia NotAuthorizedException)
             // Forziamo il messaggio che desideri
-            if (exception instanceof jakarta.ws.rs.NotAuthorizedException) {
+            if (exception instanceof javax.ws.rs.NotAuthorizedException) {
                 return buildResponse("Operazione non riuscita: username o password errate", 401);
             }
 
             // Per tutti gli altri casi di 401 (es. manca il token)
             return buildResponse("Autenticazione richiesta: effettua il login per procedere", 401);
         }
+        if (exception instanceof ProcessInstanceExecutionException && exception.getCause() instanceof WebApplicationException) {
+            WebApplicationException wae = (WebApplicationException) exception.getCause();
+            int statusCode = wae.getResponse().getStatus(); // Prende il 409 o il codice definito
+
+            // Aggiungi il secondo parametro richiesto dal tuo costruttore (il codice)
+            return Response.status(statusCode)
+                    .entity(new ErrorResponse(wae.getMessage(), statusCode))
+                    .build();
+        }
+
 
         // 6. Catch-all per errori imprevisti (Il paracadute finale)
         LOG.error("Errore imprevisto", exception);

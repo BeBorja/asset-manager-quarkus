@@ -5,7 +5,7 @@ import it.azienda.asset.entity.UserEntity;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-@Mapper(componentModel = "jakarta")
+@Mapper(componentModel = "cdi")
 public interface UserMapper { // Ti consiglio di chiamarla solo UserMapper
 
     @Mapping(target = "id", ignore = true)

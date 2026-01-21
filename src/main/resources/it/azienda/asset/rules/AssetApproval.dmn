@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/"
+             expressionLanguage="https://www.omg.org/spec/DMN/20191111/FEEL/"
+             namespace="https://kie.org/dmn/_642C3390-8021-4C65-B2F3-6AC393AACD45"
+             id="_32502512-67FA-4C25-9915-DF77FAD4599F"
+             name="AssetApproval"
+             xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/"
+             xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
+             xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/"
+             xmlns:kie="https://kie.org/dmn/extensions/1.0">
+
+  <inputData name="Asset" id="_8AF2B200-3D26-46DC-956B-C2FAA55505E4">
+    <variable name="Asset" id="_359F88F9-B315-4AD6-A7E2-E098AA82E038" />
+  </inputData>
+
+  <decision name="esito" id="_95AEDE2D-F101-495A-9401-B8BBD65EEBDD">
+    <variable name="esito" id="_646C0700-38F9-4ED3-80E2-2FD2783C5831" typeRef="string" />
+    <informationRequirement id="_7D14BC39-DF95-4391-AAD2-D86EC786C6F7">
+      <requiredInput href="#_8AF2B200-3D26-46DC-956B-C2FAA55505E4" />
+    </informationRequirement>
+    <decisionTable id="_01CBDD1E-559E-4155-8B16-1D717E2CAA85" typeRef="string" hitPolicy="UNIQUE" label="esito">
+      <input id="_72B7BD64-A3AB-4570-84FE-1E721DDD6BF1">
+        <inputExpression id="_23968761-F271-4989-9D3E-11F71DED2A18" typeRef="number">
+          <text>Asset.valore</text>
+        </inputExpression>
+      </input>
+      <output id="_693209C5-C2EE-443C-9462-E9506F67D838" />
+      <annotation name="Annotations" />
+      <rule id="_B0DCE67C-4F40-4F8E-95A5-10C9F8458B1C">
+        <inputEntry id="_4FD3A4E9-CBCD-4938-9E9C-5847F5AAC5B4">
+          <text>&lt; 1000</text>
+        </inputEntry>
+        <outputEntry id="_7F8F8A98-D4A0-400B-9008-5496E0FA161B">
+          <text>&quot;APPROVATO&quot;</text>
+        </outputEntry>
+        <annotationEntry>
+          <text>// Approvazione automatica sotto soglia</text>
+        </annotationEntry>
+      </rule>
+      <rule id="_978AF40D-4A05-445E-932F-15E555981A6E">
+        <inputEntry id="_EBBED7C0-FA6C-44CE-907D-82FAB2901891">
+          <text>&gt;= 1000</text>
+        </inputEntry>
+        <outputEntry id="_FC32B93A-97DC-471F-B6A3-9D5F17308FBC">
+          <text>&quot;REVISIONE_MANUALE&quot;</text>
+        </outputEntry>
+        <annotationEntry>
+          <text></text>
+        </annotationEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="_9A09E13E-5430-43C6-A8DA-7220D4DEB954" name="Default DRD">
+      <di:extension>
+        <kie:ComponentsWidthsExtension>
+          <kie:ComponentWidths dmnElementRef="_01CBDD1E-559E-4155-8B16-1D717E2CAA85">
+            <kie:width>60</kie:width>
+            <kie:width>118</kie:width>
+            <kie:width>118</kie:width>
+            <kie:width>240</kie:width>
+          </kie:ComponentWidths>
+        </kie:ComponentsWidthsExtension>
+      </di:extension>
+      <dmndi:DMNShape id="_94C424C6-D485-48BE-AAC7-E45640BEDA17" dmnElementRef="_8AF2B200-3D26-46DC-956B-C2FAA55505E4" isCollapsed="false" isListedInputData="false">
+        <dc:Bounds x="780" y="100" width="160" height="80" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="_B2EA16A1-C2AB-4911-8BEA-B7DA28FA1F2E" dmnElementRef="_95AEDE2D-F101-495A-9401-B8BBD65EEBDD" isCollapsed="false" isListedInputData="false">
+        <dc:Bounds x="780" y="240" width="160" height="80" />
+      </dmndi:DMNShape>
+      <dmndi:DMNEdge id="_82E9922C-E10C-46A9-98C8-753EB67BF749" dmnElementRef="_7D14BC39-DF95-4391-AAD2-D86EC786C6F7" sourceElement="_94C424C6-D485-48BE-AAC7-E45640BEDA17" targetElement="_B2EA16A1-C2AB-4911-8BEA-B7DA28FA1F2E">
+        <di:waypoint x="860" y="140" />
+        <di:waypoint x="860" y="280" />
+      </dmndi:DMNEdge>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

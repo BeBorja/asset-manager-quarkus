@@ -6,10 +6,10 @@ import it.azienda.asset.entity.UserEntity;
 import it.azienda.asset.exception.UserAlreadyExistsException;
 import it.azienda.asset.mapper.UserMapper;
 import it.azienda.asset.repository.UserRepository;
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
-import jakarta.ws.rs.BadRequestException; // Importante per l'errore 400
+import javax.enterprise.context.ApplicationScoped;
+import javax.inject.Inject;
+import javax.transaction.Transactional;
+import javax.ws.rs.BadRequestException; // Importante per l'errore 400
 
 import java.util.Collection;
 import java.util.List;

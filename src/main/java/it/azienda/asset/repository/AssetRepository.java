@@ -1,27 +1,34 @@
-/**
- * REPOSITORY: L'ACCESSO DIRETTO AI DATI (DATA ACCESS LAYER)
- * * PERCHÉ QUESTA CLASSE?
- * 1. Astrazione SQL: Grazie a PanacheRepository, non dobbiamo scrivere query SQL 
- * manuali (come "SELECT * FROM assets"). Quarkus le genera per noi.
- * 2. Metodi Standard: Ereditiamo automaticamente metodi pronti all'uso come:
- * - persist(): per salvare un'entità.
- * - listAll(): per recuperare tutti i record.
- * - findById(): per cercare un asset specifico tramite ID.
- * - deleteById(): per rimuovere un asset.
- * 3. Incapsulamento: Se in futuro dovessimo scrivere query complesse (es. "trova 
- * tutti i laptop Apple più costosi di 1000€"), il posto giusto dove scriverle è qui.
- */
 package it.azienda.asset.repository;
 
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
 import it.azienda.asset.entity.AssetEntity;
-import jakarta.enterprise.context.ApplicationScoped;
+import javax.enterprise.context.ApplicationScoped;
+import java.util.List;
+import java.util.Optional;
 
 @ApplicationScoped
 public class AssetRepository implements PanacheRepository<AssetEntity> {
 
+    /**
+     * Cerca un asset tramite il suo numero seriale.
+     */
     public AssetEntity findBySerialNumber(String serialNumber) {
         return find("serialNumber", serialNumber).firstResult();
     }
 
+    /**
+     * NUOVO: Trova l'asset associato a una specifica istanza di processo BPMN.
+     * Fondamentale per recuperare i dati quando l'admin deve approvare un task manuale.
+     */
+    public Optional<AssetEntity> findByProcessInstanceId(String processInstanceId) {
+        return find("processInstanceId", processInstanceId).firstResultOptional();
+    }
+
+    /**
+     * NUOVO: Recupera tutti gli asset in base allo stato (es. "PENDING", "APPROVED").
+     * Utile per le future dashboard del 2026.
+     */
+    public List<AssetEntity> findByStato(String stato) {
+        return list("stato", stato);
+    }
 }

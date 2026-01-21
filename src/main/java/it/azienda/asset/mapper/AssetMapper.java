@@ -6,7 +6,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 
-@Mapper(componentModel = "jakarta") // Fondamentale per Quarkus
+@Mapper(componentModel = "cdi") // Fondamentale per Quarkus
 public interface AssetMapper {
 
     // Questo genererà automaticamente la copia di dataCreazione e dataAggiornamento

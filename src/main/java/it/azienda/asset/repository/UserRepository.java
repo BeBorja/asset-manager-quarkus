@@ -2,7 +2,7 @@ package it.azienda.asset.repository;
 
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
 import it.azienda.asset.entity.UserEntity;
-import jakarta.enterprise.context.ApplicationScoped;
+import javax.enterprise.context.ApplicationScoped;
 import java.util.Optional;
 
 @ApplicationScoped
