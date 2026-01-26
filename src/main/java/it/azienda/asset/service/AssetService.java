@@ -46,18 +46,17 @@ public class AssetService {
         boolean exists = AssetEntity.find("serialNumber", dto.serialNumber).count() > 0;
 
         if (exists) {
-            // Lanciamo una WebApplicationException che Quarkus/Kogito intercetta
             throw new WebApplicationException(
                     "L'asset con Serial Number " + dto.serialNumber + " esiste già a sistema.",
-                    Response.Status.CONFLICT // Errore 409
+                    Response.Status.CONFLICT
             );
         }
 
-        // 2. Se non esiste, procedi al salvataggio
-        AssetEntity entity = new AssetEntity();
-        // ... mappatura campi ...
-        entity.persist();
-        return AssetDTO.fromEntity(entity);
+        // 2. CORREZIONE: Usa il mapper per trasformare il DTO in Entity con tutti i dati
+        AssetEntity entity = assetMapper.toEntity(dto);
+
+        assetRepository.persist(entity); // Usa la repository per coerenza
+        return assetMapper.toDTO(entity);
     }
 
     // --- NUOVI METODI PER INTEGRAZIONE BPMN (KOGITO) ---
